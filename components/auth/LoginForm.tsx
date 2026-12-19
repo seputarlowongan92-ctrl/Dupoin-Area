@@ -69,7 +69,7 @@ const LoginForm: React.FC = () => {
             setErrors(prev => ({ ...prev, identifier: undefined, api: undefined }));
           }}
           error={errors.identifier}
-          className="bg-slate-800/60 border-gray-700 focus:border-primary"
+          className="bg-slate-800/60 border-gray-700 text-white placeholder:text-gray-300 focus:border-primary"
         />
         
         <div>
@@ -85,7 +85,7 @@ const LoginForm: React.FC = () => {
               setErrors(prev => ({ ...prev, password: undefined, api: undefined }));
             }}
             error={errors.password}
-            className="bg-slate-800/60 border-gray-700 focus:border-primary"
+            className="bg-slate-800/60 border-gray-700 text-white placeholder:text-gray-300 focus:border-primary"
           />
           <div className="flex justify-end mt-2">
             <Link to="/forgot-password" className="text-primary hover:text-cyan-300 text-sm font-medium">
