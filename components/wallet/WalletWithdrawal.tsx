@@ -7,9 +7,6 @@ import { TransactionStatus } from '../../types';
 import WalletLayout from './WalletLayout';
 import { 
   InformationCircleIcon, 
-  ChevronDownIcon, 
-  BuildingLibraryIcon, 
-  CheckCircleIcon,
   XCircleIcon,
 } from '@heroicons/react/24/solid';
 
@@ -161,7 +158,7 @@ const WalletWithdrawal: React.FC = () => {
       const trxId = result.transactionId || ('WD-' + Date.now());
       setMessage({ 
         type: 'success', 
-        text: `Penarikan IDR Balance no ${trxId} berhasil diajukan, mohon tunggu kami akan memproses penarikan dana Anda.` 
+        text: `Withdrawal IDR Balance no ${trxId} has been successfully, please wait we will process your withdrawal.` 
       });
       setAmount('');
     } else {
@@ -181,6 +178,13 @@ const WalletWithdrawal: React.FC = () => {
     return clean.replace(/(\d{4})(?=\d)/g, '$1-');
   };
 
+  const formatAccountNumberSpaces = (raw: string): string => {
+    if (!raw) return '';
+    const digits = raw.replace(/\s+/g, '').replace(/-/g, '');
+    if (!digits) return raw.trim();
+    return digits.replace(/(\d{4})(?=\d)/g, '$1 ');
+  };
+
   // Filter history based on search
   const filteredHistory = withdrawalHistory.filter(wd => {
     if (!historySearch.trim()) return true;
@@ -194,11 +198,13 @@ const WalletWithdrawal: React.FC = () => {
     );
   });
 
+  const isSavedAccountSelected = selectedAccountChoice.startsWith('saved:');
+
   return (
     <WalletLayout>
       {/* Peringatan jika akun dinonaktifkan */}
       {isAccountDeactivated && (
-        <div className="bg-[#F20D16]/10 border border-[#F20D16]/30 text-[#D10B12] p-4 rounded-xl font-bold text-sm mb-6 flex items-center gap-3 shadow-sm animate-pulse">
+        <div className="bg-[#F20D16]/10 border border-[#F20D16]/30 text-[#D10B12] p-4 rounded-xl font-bold text-sm mb-5 flex items-center gap-3 shadow-sm">
           <XCircleIcon className="w-6 h-6 text-[#F20D16] shrink-0" />
           <div>
             <p className="font-extrabold text-base">Akun Belum Aktif Silahkan Hubungi Admin</p>
@@ -209,147 +215,121 @@ const WalletWithdrawal: React.FC = () => {
         </div>
       )}
 
-      {/* Alert Feedback Banner */}
-      {message && message.type === 'success' && (
-        <div className="bg-[#00C99A] text-white p-4 rounded-xl font-medium text-sm leading-relaxed mb-6 shadow-sm border border-emerald-400/30 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <CheckCircleIcon className="w-5 h-5 shrink-0" />
-            <span>{message.text}</span>
-          </div>
-          <button onClick={() => setMessage(null)} className="text-white/80 hover:text-white font-bold ml-2">✕</button>
-        </div>
-      )}
-
-      {message && message.type === 'error' && (
-        <div className="bg-[#F20D16] text-white p-4 rounded-xl font-medium text-sm leading-relaxed mb-6 shadow-sm flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <XCircleIcon className="w-5 h-5 shrink-0" />
-            <span>{message.text}</span>
-          </div>
-          <button onClick={() => setMessage(null)} className="text-white/80 hover:text-white font-bold ml-2">✕</button>
-        </div>
-      )}
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         
-        {/* ================= LEFT COLUMN: WITHDRAWAL FORM (4 cols) ================= */}
+        {/* ================= LEFT COLUMN: WITHDRAWAL FORM (5 cols) ================= */}
         <div className="lg:col-span-5">
-          <div className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
-            <div className="p-5 border-b border-gray-100 flex items-center justify-between">
-              <h3 className="text-[#45545C] text-xl font-bold tracking-tight">Withdrawal</h3>
-              <Link 
-                to="/setting?tab=bank"
-                className="text-xs text-[#08B9ED] hover:underline font-semibold flex items-center gap-1"
-                title="Kelola rekening tersimpan di Pengaturan"
-              >
-                <BuildingLibraryIcon className="w-3.5 h-3.5" />
-                <span>Pengaturan Rekening</span>
-              </Link>
+          <div className="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm">
+            {/* Header strictly matching screenshot */}
+            <div className="px-5 py-4 border-b border-gray-200">
+              <h3 className="text-[#3F4A54] text-[22px] font-normal tracking-tight">Withdrawal</h3>
             </div>
             
-            <form onSubmit={handleSubmit} className="p-5 space-y-4">
+            <form onSubmit={handleSubmit} className="p-5 space-y-5">
               
+              {/* Feedback Banner inside card right below header (matching screenshot) */}
+              {message && message.type === 'success' && (
+                <div className="bg-[#05C389] text-white px-4 py-3.5 rounded-md font-normal text-[14px] leading-relaxed shadow-xs">
+                  {message.text}
+                </div>
+              )}
+
+              {message && message.type === 'error' && (
+                <div className="bg-[#EB0000] text-white px-4 py-3.5 rounded-md font-normal text-[14px] leading-relaxed shadow-xs">
+                  {message.text}
+                </div>
+              )}
+
               {/* Available Balance Section */}
               <div>
-                <label className="block text-[#89939D] text-xs font-semibold mb-1.5">Available Balance</label>
-                <div className="flex rounded-lg overflow-hidden border border-gray-300">
-                  <div className="bg-white text-[#45545C] text-sm px-3.5 py-2.5 border-r border-gray-300 font-bold flex items-center justify-center min-w-[54px]">
+                <label className="block text-[#7A848E] text-[13px] font-normal mb-2">Available Balance</label>
+                <div className="flex rounded-md overflow-hidden border border-gray-300 h-[46px]">
+                  <div className="bg-white text-[#3F4A54] text-[13px] px-3.5 border-r border-gray-200 font-normal flex items-center justify-center shrink-0">
                     IDR
                   </div>
-                  <div className={`flex-1 ${isLowBalance ? 'bg-[#F20D16] text-white' : 'bg-[#00C99A] text-white'} text-sm px-3.5 py-2.5 font-bold font-sans tabular-nums flex items-center`}>
+                  <div className={`flex-1 ${isLowBalance ? 'bg-[#EB0000] text-white/95' : 'bg-[#05C389] text-white'} text-[14px] px-3.5 font-normal font-sans tabular-nums flex items-center`}>
                     {isLowBalance ? 'No Balance' : `Rp ${balance.toLocaleString('id-ID')}`}
                   </div>
                 </div>
               </div>
 
-              {/* Currency (Fixed) */}
+              {/* Withdrawal Currency */}
               <div>
-                <label className="block text-[#89939D] text-xs font-semibold mb-1.5">Withdrawal Currency</label>
-                <div className="bg-white border border-gray-300 rounded-lg px-3.5 py-2.5 text-[#45545C] text-sm flex items-center justify-between">
+                <label className="block text-[#7A848E] text-[13px] font-normal mb-2">Withdrawal Currency</label>
+                <div className="bg-white border border-gray-300 rounded-md px-3.5 h-[46px] text-[#2D3748] text-[14px] flex items-center justify-between">
                   <span>IDR (Indonesia Rupiah)</span>
-                  <ChevronDownIcon className="w-4 h-4 text-[#89939D]" />
+                  <span className="text-[#A0AEC0] text-[10px] leading-none select-none">▼</span>
                 </div>
               </div>
 
               {/* Withdrawal To */}
               <div>
-                <label className="block text-[#89939D] text-xs font-semibold mb-1.5">Withdrawal To</label>
+                <label className="block text-[#7A848E] text-[13px] font-normal mb-2">Withdrawal To</label>
                 <div className="relative">
                   <select 
-                    className="w-full bg-white border border-gray-300 rounded-lg px-3.5 py-2.5 text-[#45545C] text-sm outline-none focus:border-[#08B9ED] appearance-none pr-8 cursor-pointer"
+                    className="w-full bg-white border border-gray-300 rounded-md px-3.5 pr-8 h-[46px] text-[#2D3748] text-[14px] outline-none focus:border-[#08B9ED] appearance-none cursor-pointer truncate"
                     value={selectedAccountChoice}
                     onChange={(e) => handleAccountChoiceChange(e.target.value)}
                     disabled={isAccountDeactivated}
                   >
-                    <option value="">-- Pilih Rekening / Bank Penarikan --</option>
-                    
-                    {savedBankAccounts && savedBankAccounts.length > 0 && (
-                      <optgroup label="⭐ Rekening Tersimpan (Pengaturan)">
-                        {savedBankAccounts.map(acc => (
-                          <option key={acc.id} value={`saved:${acc.id}`}>
-                            {acc.bankName} - {acc.accountNumber} ({acc.accountHolderName}){acc.isPrimary ? ' [Utama]' : ''}
-                          </option>
-                        ))}
-                      </optgroup>
+                    {(!savedBankAccounts || savedBankAccounts.length === 0) && (
+                      <option value="">-- Pilih Rekening / Bank Penarikan --</option>
                     )}
+                    
+                    {savedBankAccounts && savedBankAccounts.map(acc => {
+                      const isEwallet = E_WALLET_OPTIONS.some(ew => acc.bankName.toLowerCase().includes(ew.toLowerCase()));
+                      const labelPrefix = isEwallet ? 'E-Wallet' : 'Bank';
+                      return (
+                        <option key={acc.id} value={`saved:${acc.id}`}>
+                          {`${labelPrefix} : ${acc.accountHolderName.toUpperCase()} ${acc.bankName.toUpperCase()} ${formatAccountNumberSpaces(acc.accountNumber)}`}
+                        </option>
+                      );
+                    })}
 
-                    <optgroup label="🏦 Bank Lain (Input Manual)">
+                    <optgroup label="Bank Lain (Input Manual)">
                       {BANK_OPTIONS.map(b => (
                         <option key={b} value={`bank:${b}`}>Bank : {b}</option>
                       ))}
                     </optgroup>
 
-                    <optgroup label="📱 E-Wallet (Input Manual)">
+                    <optgroup label="E-Wallet (Input Manual)">
                       {E_WALLET_OPTIONS.map(e => (
                         <option key={e} value={`ewallet:${e}`}>E-Wallet : {e}</option>
                       ))}
                     </optgroup>
                   </select>
-                  <ChevronDownIcon className="w-4 h-4 text-[#89939D] absolute right-3 top-3.5 pointer-events-none" />
+                  <span className="text-[#A0AEC0] text-[10px] leading-none absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none select-none">▼</span>
                 </div>
                 
-                <input 
-                  type="text"
-                  placeholder="Nomor Rekening / No. HP E-Wallet"
-                  className="w-full bg-white border border-gray-300 rounded-lg px-3.5 py-2 text-[#45545C] text-sm outline-none focus:border-[#08B9ED] mt-2 font-sans tabular-nums placeholder:text-gray-400"
-                  value={accountNumber}
-                  onChange={e => setAccountNumber(e.target.value)}
-                  disabled={isAccountDeactivated}
-                />
-                <input 
-                  type="text"
-                  placeholder="Nama Pemilik Rekening"
-                  className="w-full bg-white border border-gray-300 rounded-lg px-3.5 py-2 text-[#45545C] text-sm outline-none focus:border-[#08B9ED] mt-2 uppercase placeholder:text-gray-400"
-                  value={accountHolderName}
-                  onChange={e => setAccountHolderName(e.target.value)}
-                  disabled={isAccountDeactivated}
-                />
-
-                {selectedAccountChoice.startsWith('saved:') ? (
-                  <div className="mt-2.5 bg-emerald-50 border border-emerald-200/80 rounded-lg p-2.5 flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-1.5 text-emerald-800 font-semibold">
-                      <CheckCircleIcon className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span>Rekening otomatis terisi dari Pengaturan</span>
-                    </div>
-                    <Link 
-                      to="/setting?tab=bank"
-                      className="text-[11px] text-[#08B9ED] hover:underline font-bold shrink-0 ml-2"
-                    >
-                      Kelola
-                    </Link>
-                  </div>
-                ) : (
-                  <div className="mt-2.5 space-y-2">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <label className="flex items-center gap-2 cursor-pointer select-none text-xs text-[#45545C] hover:text-[#08B9ED]">
+                {/* Manual inputs only shown when user hasn't picked a saved account */}
+                {!isSavedAccountSelected && (
+                  <div className="mt-2.5 space-y-2.5">
+                    <input 
+                      type="text"
+                      placeholder="Nomor Rekening / No. HP E-Wallet"
+                      className="w-full bg-white border border-gray-300 rounded-md px-3.5 h-[42px] text-[#2D3748] text-[14px] outline-none focus:border-[#08B9ED] font-sans tabular-nums placeholder:text-[#A0AEC0]"
+                      value={accountNumber}
+                      onChange={e => setAccountNumber(e.target.value)}
+                      disabled={isAccountDeactivated}
+                    />
+                    <input 
+                      type="text"
+                      placeholder="Nama Pemilik Rekening"
+                      className="w-full bg-white border border-gray-300 rounded-md px-3.5 h-[42px] text-[#2D3748] text-[14px] outline-none focus:border-[#08B9ED] uppercase placeholder:text-[#A0AEC0]"
+                      value={accountHolderName}
+                      onChange={e => setAccountHolderName(e.target.value)}
+                      disabled={isAccountDeactivated}
+                    />
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                      <label className="flex items-center gap-2 cursor-pointer select-none text-xs text-[#5C6773] hover:text-[#08B9ED]">
                         <input
                           type="checkbox"
                           checked={saveToSettings}
                           onChange={(e) => setSaveToSettings(e.target.checked)}
                           disabled={isAccountDeactivated}
-                          className="w-4 h-4 text-[#08B9ED] rounded border-gray-300 focus:ring-[#08B9ED] cursor-pointer"
+                          className="w-3.5 h-3.5 text-[#08B9ED] rounded border-gray-300 focus:ring-[#08B9ED] cursor-pointer"
                         />
-                        <span className="font-medium">Simpan rekening ini ke Pengaturan Akun</span>
+                        <span>Simpan rekening ini ke Pengaturan</span>
                       </label>
                       {accountNumber && accountHolderName && bankOrEwalletName && !isAccountDeactivated && (
                         <button
@@ -357,7 +337,7 @@ const WalletWithdrawal: React.FC = () => {
                           onClick={handleQuickSaveToSettings}
                           className="text-[11px] bg-slate-100 hover:bg-[#08B9ED] hover:text-white text-[#45545C] px-2.5 py-1 rounded transition-colors font-semibold cursor-pointer"
                         >
-                          Simpan Sekarang
+                          Simpan
                         </button>
                       )}
                     </div>
@@ -367,15 +347,15 @@ const WalletWithdrawal: React.FC = () => {
 
               {/* Amount Withdrawal */}
               <div>
-                <label className="block text-[#89939D] text-xs font-semibold mb-1.5">Amount Withdrawal</label>
-                <div className="flex rounded-lg overflow-hidden border border-gray-300 focus-within:border-[#08B9ED]">
-                  <div className="bg-white text-[#45545C] text-sm px-3.5 py-2.5 border-r border-gray-300 font-bold flex items-center justify-center min-w-[54px]">
+                <label className="block text-[#7A848E] text-[13px] font-normal mb-2">Amount Withdrawal</label>
+                <div className="flex rounded-md overflow-hidden border border-gray-300 h-[46px] bg-white focus-within:border-[#08B9ED]">
+                  <div className="bg-white text-[#3F4A54] text-[13px] px-3.5 border-r border-gray-200 font-normal flex items-center justify-center shrink-0">
                     IDR
                   </div>
                   <input 
                     type="text" 
-                    placeholder="Contoh: 1,000,000"
-                    className="flex-1 bg-white px-3.5 py-2.5 text-[#45545C] text-sm outline-none font-sans tabular-nums placeholder:text-[#89939D]"
+                    placeholder="Amount Withdrawal"
+                    className="flex-1 bg-white px-3.5 text-[#2D3748] text-[14px] outline-none font-sans tabular-nums placeholder:text-[#8C96A0]"
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
                     disabled={isAccountDeactivated}
@@ -384,39 +364,39 @@ const WalletWithdrawal: React.FC = () => {
               </div>
 
               {/* Submit Button */}
-              <div className="pt-2">
+              <div className="pt-1">
                 {isAccountDeactivated ? (
-                  <div className="space-y-2">
-                    <button 
-                      type="button" 
-                      disabled={true}
-                      className="w-full bg-gray-400 text-white font-bold py-2.5 px-6 rounded-lg text-sm cursor-not-allowed opacity-80 shadow-none"
-                    >
-                      Akun Belum Aktif Silahkan Hubungi Admin
-                    </button>
-                    <p className="text-xs text-red-600 text-center font-semibold">
-                      Akun Belum Aktif Silahkan Hubungi Admin
-                    </p>
-                  </div>
-                ) : (
                   <button 
-                    type="submit" 
-                    disabled={isLoadingTransactions} 
-                    className="w-full sm:w-auto bg-[#08B9ED] hover:bg-[#07A6D5] text-white font-bold py-2.5 px-6 rounded-lg text-sm transition-all shadow-sm active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+                    type="button" 
+                    disabled={true}
+                    className="w-full bg-gray-400 text-white font-semibold py-2.5 px-6 rounded-md text-sm cursor-not-allowed opacity-85"
                   >
-                    {isLoadingTransactions ? 'Memproses...' : 'Submit Withdrawal'}
+                    Akun Belum Aktif Silahkan Hubungi Admin
                   </button>
+                ) : (
+                  <div className="flex items-center justify-between gap-3">
+                    <button 
+                      type="submit" 
+                      disabled={isLoadingTransactions} 
+                      className="bg-[#08B9ED] hover:bg-[#07A6D5] text-white font-medium py-2.5 px-6 rounded-md text-sm transition-all shadow-xs active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+                    >
+                      {isLoadingTransactions ? 'Processing...' : 'Submit Withdrawal'}
+                    </button>
+                    <Link 
+                      to="/setting?tab=bank"
+                      className="text-xs text-[#08B9ED] hover:underline font-medium"
+                    >
+                      Kelola Rekening
+                    </Link>
+                  </div>
                 )}
               </div>
 
-              {/* Notice Box */}
-              <div className="bg-amber-50/80 border border-amber-200 p-3.5 rounded-lg text-amber-900 text-xs mt-4">
+              {/* Subtle Notice */}
+              <div className="bg-amber-50/80 border border-amber-200 p-3 rounded-md text-amber-900 text-xs">
                 <div className="flex items-start">
                   <InformationCircleIcon className="w-4 h-4 mr-1.5 mt-0.5 text-amber-600 shrink-0" />
-                  <div>
-                    <span className="font-bold block mb-0.5">Catatan Penarikan:</span>
-                    <p className="text-amber-800">Min Rp 10.000, Max Rp 500.000.000, Biaya Penarikan (Fee) 0%.</p>
-                  </div>
+                  <p className="text-amber-800">Min Rp 10,000, Max Rp 500,000,000, Fee 0%.</p>
                 </div>
               </div>
 
